@@ -165,6 +165,7 @@ fn get_bot_commands() -> Vec<Command<AppVars, AppError>> {
         attendance::attended::attended(),
         attendance::checkin::checkin(),
         attendance::checkin::log_attendance(),
+        bitsnbytes::command::bnb(),
         bitsnbytes::meetup::log_bnb_meetup_message(),
         matchy::command::matchy(),
         meta::ping::ping(),
