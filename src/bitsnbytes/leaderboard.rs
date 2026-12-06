@@ -6,7 +6,7 @@ use serenity::all::CreateEmbed;
 
 // fixme?: if there were to theoretically be 25+ fams, discord rejects embeds > len(4096)
 // in that case, would probably want to add pagination but im too lazy rn
-// that fam estimate may change if we change score values too 
+// that fam estimate may change if we change score values too
 
 // correspond to column letter; i.e. 0 = A, 1 = B
 const COL_FAM_NAME: usize = 0;
@@ -74,7 +74,7 @@ fn sort_fams(fams: &mut [FamPoints], by: LeaderboardBy) {
     });
 }
 
-/// Show the Bits & Bytes fam leaderboard by point types 
+/// Show the Bits & Bytes fam leaderboard by point types
 #[poise::command(slash_command, guild_only)]
 pub(crate) async fn leaderboard(
     ctx: AppContext<'_>,
@@ -111,7 +111,12 @@ pub(crate) async fn leaderboard(
             format_stat(by, LeaderboardBy::Total, fam.total, "pts"),
             format_stat(by, LeaderboardBy::Hangout, fam.hangout, "Hangouts"),
             format_stat(by, LeaderboardBy::Joint, fam.joint, "Joint Socials"),
-            format_stat(by, LeaderboardBy::Official, fam.official, "Official Bits & Bytes Events"),
+            format_stat(
+                by,
+                LeaderboardBy::Official,
+                fam.official,
+                "Official Bits & Bytes Events"
+            ),
             format_stat(by, LeaderboardBy::Misc, fam.misc, "Misc Points"),
         );
         scores.push_str(&line);
