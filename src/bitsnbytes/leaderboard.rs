@@ -2,10 +2,11 @@ use crate::bitsnbytes::meetup::get_overview_range;
 use crate::{AppContext, AppError};
 use anyhow::Context as _;
 use poise::{ChoiceParameter, CreateReply};
-use serenity::all::{CreateEmbed, CreateEmbedFooter};
+use serenity::all::CreateEmbed;
 
-// fixme?: if there were to theoretically be 20+ fams, discord rejects embeds > len(4096)
-// in that case, would probably want to add pagination 
+// fixme?: if there were to theoretically be 25+ fams, discord rejects embeds > len(4096)
+// in that case, would probably want to add pagination but im too lazy rn
+// that fam estimate may change if we change score values too 
 
 // correspond to column letter; i.e. 0 = A, 1 = B
 const COL_FAM_NAME: usize = 0;
@@ -124,13 +125,12 @@ pub(crate) async fn leaderboard(
         .title("ICSSC Bits & Bytes Leaderboard")
         .thumbnail("https://studentcouncil.ics.uci.edu/assets/bits-and-bytes/become-a-byte.png")
         .description(
-          format!("Fam hangouts are worth **1 point**, joint hangouts are worth **2 points**, and official B&B events are worth **5 points**.\n\n 
+          format!("Fam hangouts are worth **1 point**, joint hangouts are worth **2 points**, and official B&B events are worth **5 points**.\n\n\
             {scores}\n\n\
             -# To sort the leaderboard by a certain type of point, provide a value to the optional `by` \
-                parameter in `/bnb leaderboard by:type` \
-            See more score info at https://icssc.link/bits-and-bytes-scores")
-          )
-        .footer(CreateEmbedFooter::new(""));
+                parameter in `/bnb leaderboard by:type`\n\
+            -# See more score info at https://icssc.link/bits-and-bytes-scores")
+        );
 
     ctx.send(CreateReply::default().embed(embed).ephemeral(true))
         .await?;
