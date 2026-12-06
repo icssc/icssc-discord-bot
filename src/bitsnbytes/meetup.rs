@@ -41,7 +41,7 @@ async fn submit_bnb_gform(
     Ok(())
 }
 
-async fn get_overview_range(data: &AppVars) -> anyhow::Result<SheetsResponse> {
+pub(crate) async fn get_overview_range(data: &AppVars) -> anyhow::Result<SheetsResponse> {
     let sheet_id = &data.env.bnb_sheet.id;
     let range = &data.env.bnb_sheet.lookup_range;
 
