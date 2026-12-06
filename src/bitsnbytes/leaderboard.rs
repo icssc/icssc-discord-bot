@@ -56,6 +56,13 @@ fn cell(row: &[String], idx: usize) -> i64 {
         .unwrap_or(0)
 }
 
+fn format_stat(sorted_by: LeaderboardBy, kind: LeaderboardBy, n: i64, label: &str) -> String {
+    if sorted_by == kind {
+        format!("**{n} {label}**")
+    } else {
+        format!("{n} {label}")
+    }
+}
 
 fn sort_fams(fams: &mut [FamPoints], by: LeaderboardBy) {
     fams.sort_by(|a, b| {
@@ -66,7 +73,7 @@ fn sort_fams(fams: &mut [FamPoints], by: LeaderboardBy) {
     });
 }
 
-/// Show the Bits & Bytes fam leaderboard sorted by specified point type 
+/// Show the Bits & Bytes fam leaderboard by point types 
 #[poise::command(slash_command, guild_only)]
 pub(crate) async fn leaderboard(
     ctx: AppContext<'_>,
@@ -97,14 +104,14 @@ pub(crate) async fn leaderboard(
     let mut scores: String = String::new();
     for (i, fam) in fams.iter().enumerate() {
         let line = format!(
-            "{}. **{}**: {} pts ({} Hangouts, {} Joint Socials, {} Official Bits & Bytes Events, {} Misc Points)\n",
+            "{}. **__{}__**: {} ({}, {}, {}, {})\n",
             i + 1,
             fam.name,
-            fam.total,
-            fam.hangout,
-            fam.joint,
-            fam.official,
-            fam.misc,
+            format_stat(by, LeaderboardBy::Total, fam.total, "pts"),
+            format_stat(by, LeaderboardBy::Hangout, fam.hangout, "Hangouts"),
+            format_stat(by, LeaderboardBy::Joint, fam.joint, "Joint Socials"),
+            format_stat(by, LeaderboardBy::Official, fam.official, "Official Bits & Bytes Events"),
+            format_stat(by, LeaderboardBy::Misc, fam.misc, "Misc Points"),
         );
         scores.push_str(&line);
     }
@@ -115,13 +122,15 @@ pub(crate) async fn leaderboard(
     let embed = CreateEmbed::new()
         .color(0xc0d9e5)
         .title("ICSSC Bits & Bytes Leaderboard")
-        .thumbnail("https://cdn.discordapp.com/avatars/1336510972403126292/8db135d66c041c0191e0ae8085b9baa6.webp?size=512")
+        .thumbnail("https://studentcouncil.ics.uci.edu/assets/bits-and-bytes/become-a-byte.png")
         .description(
-          format!("{scores}\n\n\
+          format!("Fam hangouts are worth **1 point**, joint hangouts are worth **2 points**, and official B&B events are worth **5 points**.\n\n 
+            {scores}\n\n\
             -# To sort the leaderboard by a certain type of point, provide a value to the optional `by` \
-                parameter in `/bnb leaderboard by:type`")
+                parameter in `/bnb leaderboard by:type` \
+            See more score info at https://icssc.link/bits-and-bytes-scores")
           )
-        .footer(CreateEmbedFooter::new(format!("Sorted by {}", by.name())));
+        .footer(CreateEmbedFooter::new(""));
 
     ctx.send(CreateReply::default().embed(embed).ephemeral(true))
         .await?;
